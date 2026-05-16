@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Jewelry design file (STL/3DM)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string", "enum": ["Rings", "Pendants", "Earrings", "Islamic Designs", "Custom Name Jewelry", "Man Ring", "Half-Set"] },
+        "imageUrl": { "type": "string" },
+        "fileUrl": { "type": "string", "description": "URL to the downloadable file" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "isNewArrival": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "downloadsCount": { "type": "number" },
+        "discountPrice": { "type": "number", "description": "Optional discounted price" }
+      },
+      "required": ["name", "price", "category", "imageUrl"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "User profile data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLogin": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order for a jewelry design",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "customerName": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed", "cancelled"] },
+        "paymentMethod": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerEmail", "items", "total", "status"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "rating", "comment"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Custom jewelry inquiry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerWhatsApp": { "type": "string" },
+        "description": { "type": "string" },
+        "attachments": { 
+        "type": "array", 
+        "items": { "type": "string" },
+        "description": "List of URLs for images, videos, or PDFs"
+      },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "description", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Administrator metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "Collection of jewelry designs"
+    },
+    "orders": {
+      "schema": "Order",
+      "description": "Collection of customer orders"
+    },
+    "reviews": {
+      "schema": "Review",
+      "description": "Collection of customer reviews"
+    },
+    "inquiries": {
+      "schema": "Inquiry",
+      "description": "Collection of custom jewelry inquiries"
+    },
+    "customers": {
+      "schema": "Customer",
+      "description": "Collection of user profiles"
+    },
+    "admins": {
+      "schema": "Admin",
+      "description": "Authorized administrative accounts"
+    }
+  }
+}

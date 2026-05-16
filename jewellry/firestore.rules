@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email.lower() == 'shariq133@gmail.com' || 
+        request.auth.token.email.lower() == 'shariqshaikh517@gmail.com' ||
+        request.auth.token.email.lower() == 'shariqshaikh715@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() {
+      return request.resource.data;
+    }
+    
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validations ---
+    
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.description is string &&
+             data.price is number && data.price >= 0 &&
+             data.category is string &&
+             data.imageUrl is string && data.imageUrl.size() <= 1000 &&
+             (data.imageUrls == null || data.imageUrls is list) &&
+             (data.fileUrl == null || data.fileUrl is string) &&
+             (data.fileUrls == null || data.fileUrls is list) &&
+             (data.isNewArrival == null || data.isNewArrival is bool) &&
+             (data.isFeatured == null || data.isFeatured is bool) &&
+             (data.discountPrice == null || data.discountPrice is number) &&
+             (data.voucherCode == null || data.voucherCode is string) &&
+             (data.createdAt == null || data.createdAt is timestamp);
+    }
+    
+    function isValidInquiry(data) {
+      return data.description is string && data.description.size() > 0 && data.description.size() <= 5000 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.whatsapp is string && data.whatsapp.size() <= 50 &&
+             (data.attachments == null || data.attachments is list) &&
+             (data.attachmentNames == null || data.attachmentNames is list) &&
+             (data.status == null || data.status in ['pending', 'contacted', 'completed']) &&
+             (data.createdAt == null || data.createdAt is timestamp);
+    }
+
+    // --- Collection Rules ---
+
+    // Products
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(incoming());
+      allow update: if isAdmin() && isValidProduct(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Inquiries
+    match /inquiries/{inquiryId} {
+      allow create: if isValidInquiry(incoming());
+      allow list: if isAdmin();
+      allow get, update, delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // Reviews
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isEmailVerified();
+      allow update, delete: if isAdmin() && isValidId(reviewId);
+    }
+    
+    // Orders
+    match /orders/{orderId} {
+      allow create: if true;
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerEmail == request.auth.token.email);
+      allow get, update, delete: if (isAdmin() || (isSignedIn() && resource.data.customerEmail == request.auth.token.email)) && isValidId(orderId);
+    }
+
+    // Customers
+    match /customers/{customerId} {
+      allow list: if isAdmin();
+      allow get: if (isAdmin() || isOwner(customerId)) && isValidId(customerId);
+      allow write: if isOwner(customerId) && isValidId(customerId);
+    }
+
+    // Admins metadata (Read only for checks, write only by existing admins)
+    match /admins/{adminId} {
+      allow get: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

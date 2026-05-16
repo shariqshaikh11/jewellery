@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Montserrat", sans-serif;
+  
+  --color-gold-light: #FBF4E6;
+  --color-gold: #D4AF37;
+  --color-silver: #C4C4C4;
+  --color-ink: #1A1A1A;
+  --color-paper: #F5F2ED;
+
+  --animate-subtle-zoom: subtle-zoom 20s infinite alternate;
+
+  @keyframes subtle-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.15); }
+  }
+}
+
+@layer base {
+  body {
+    @apply font-sans bg-paper text-ink selection:bg-gold/30;
+  }
+  
+  h1, h2, h3, h4, .serif {
+    @apply font-serif;
+  }
+}
+
+.glass-pill {
+  @apply backdrop-blur-md bg-white/30 border border-white/20 rounded-full px-4 py-2;
+}
+
+.gold-button {
+  @apply bg-gold text-white px-6 py-2 rounded-sm hover:brightness-110 transition-all font-sans font-semibold uppercase tracking-widest text-xs;
+}
+
+.outline-button {
+  @apply border border-ink/20 px-6 py-2 rounded-sm hover:bg-ink hover:text-white transition-all font-sans font-semibold uppercase tracking-widest text-xs;
+}
+
